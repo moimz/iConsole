@@ -17,8 +17,8 @@ final class AppModel {
 	var autoSubmit = UserDefaults.standard.bool(forKey: "autoSubmit2") {
 		didSet { UserDefaults.standard.set(autoSubmit, forKey: "autoSubmit2") }
 	}
-	/// Safari 처럼 보이는 UA ("Version/… Safari/…" 꼬리)
-	var safariUA = UserDefaults.standard.bool(forKey: "safariUA") {
+	/// Safari 처럼 보이는 UA ("Version/… Safari/…" 꼬리). 기본은 켬: 꼬리 없는 WKWebView 기본 UA 면 구글 시트 캔버스가 1x 로 흐리게 그려진다 (사용자 2026-12-11)
+	var safariUA = UserDefaults.standard.object(forKey: "safariUA") as? Bool ?? true {
 		didSet {
 			UserDefaults.standard.set(safariUA, forKey: "safariUA")
 			sessions.values.forEach { $0.applyUserAgent(userAgent) }

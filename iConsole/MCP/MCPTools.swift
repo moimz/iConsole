@@ -13,6 +13,17 @@ enum MCPTools {
 	private static let accountArg: [String: Any] = ["type": "string", "description": "계정 이름 또는 id (list_accounts). 빼면 iConsole 에서 지금 보고 있는 계정"]
 	private static let tabArg: [String: Any] = ["type": "string", "description": "탭 id (list_tabs). 빼면 그 계정의 지금 탭"]
 
+	/// 디버그 빌드에만 보이는 도구
+	#if DEBUG
+	static let debug: [[String: Any]] = [
+		["name": "debug_js",
+		 "description": "(디버그 빌드 전용) 탭 페이지에서 JS 함수 본문을 실행하고 return 값을 JSON 으로",
+		 "inputSchema": ["type": "object", "properties": ["account": accountArg, "tab": tabArg, "code": ["type": "string"]], "required": ["code"]]],
+	]
+	#else
+	static let debug: [[String: Any]] = []
+	#endif
+
 	static let list: [[String: Any]] = [
 		["name": "list_accounts",
 		 "description": "MCP 에 열린 계정 목록(이름 · 서비스 · 그룹 · 열린 탭 수 · 즐겨찾기)과 지금 설정(접근 범위 · 권한). 암호 · OTP 는 주지 않는다",

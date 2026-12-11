@@ -230,7 +230,7 @@ final class MCPServer {
 		case "ping":
 			return ok([:])
 		case "tools/list":
-			return ok(["tools": MCPTools.list])
+			return ok(["tools": MCPTools.list + MCPTools.debug])
 		case "tools/call":
 			let name = params["name"] as? String ?? ""
 			let args = params["arguments"] as? [String: Any] ?? [:]
@@ -373,6 +373,17 @@ final class MCPServer {
 			}
 			await settle(t)
 			return text(until.map { "\(Int(seconds))초 동안 '\($0)' 를 찾지 못했습니다" } ?? "기다림 끝")
+
+		#if DEBUG
+		case "debug_js":
+			// 디버그 빌드 전용: 렌더링 문제 확인용 (페이지 세계에서 돈다, return 값을 JSON 으로)
+			let (acc, t) = try target(a)
+			try refuseLogin(t, acc)
+			let code = try string(a, "code")
+			let r = try await t.webView.callAsyncJavaScript("return JSON.stringify(await (async () => { \(code) })())", arguments: [:], in: nil, contentWorld: .page)
+			note("debug_js \(acc.name)")
+			return text(r as? String ?? "undefined")
+		#endif
 
 		default:
 			throw Failure("모르는 도구: \(name)")

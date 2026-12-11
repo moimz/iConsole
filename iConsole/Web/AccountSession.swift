@@ -342,6 +342,16 @@ final class AccountSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScri
 		}
 	}
 
+	/// window.outerWidth/outerHeight · screenX/Y 가 묻는 창 틀 (WKUIDelegatePrivate). 없으면 WebKit 이 0 을 돌려주고,
+	/// 구글 시트는 outerWidth/innerWidth 로 확대율을 재다 캔버스를 0.5 배로 그려 글자가 흐려진다 (사용자 2026-12-11)
+	@objc(_webView:getWindowFrameWithCompletionHandler:)
+	/// 너비는 웹뷰만큼 (Safari 처럼 outerWidth ≈ innerWidth). 창 너비를 주면 옆 목록만큼 넓어 시트가 110% 확대로 알고 2.2 배로 그린다
+	func _webView(_ w: WKWebView, getWindowFrame completion: @escaping (CGRect) -> Void) {
+		guard let win = w.window else { completion(NSScreen.main?.frame ?? .zero); return }
+		let r = win.convertToScreen(w.convert(w.bounds, to: nil))
+		completion(CGRect(x: r.minX, y: win.frame.minY, width: r.width, height: win.frame.height))
+	}
+
 	// 사이트가 띄우는 창 (alert · confirm · prompt · 파일 고르기): Safari 처럼 그 창에만 붙는 시트로, 어느 사이트가 띄웠는지 위에 보인다.
 	// 창에 붙지 않은 웹뷰(뒤에 있는 탭)면 그냥 띄운다
 
